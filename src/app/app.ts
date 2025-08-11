@@ -9,4 +9,9 @@ import { RouterOutlet } from '@angular/router';
 })
 export class App {
   protected readonly title = signal('country-app');
+  counter = signal(0);
+
+  increaseCount() {
+    this.counter.update(current => current + 1);
+  }
 }
