@@ -1,6 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { SearchInputComponent } from "../../components/search-input/search-input.component";
 import { ListComponent } from "../../components/list/list.component";
+import { CountryService } from '../../services/country.service';
+import { RESTCountry } from '../../interfaces/res-countries.interfaces';
+import { map } from 'rxjs';
+import { Country } from '../../interfaces/country.interface';
 
 @Component({
   selector: 'app-by-capital-page',
@@ -8,7 +12,21 @@ import { ListComponent } from "../../components/list/list.component";
   templateUrl: './by-capital-page.component.html',
 })
 export class ByCapitalPageComponent {
-  onSearch(value: string) {
-    console.log(`Padre: ${value}`);
+
+  countryService = inject(CountryService);
+
+  isloading = signal(false);
+  isError = signal<string | null>(null);
+  countries = signal<Country[]>([]);
+
+  onSearch(query: string) {
+    if (this.isloading()) return;
+    this.isloading.set(true);
+    this.isError.set(null);
+
+    this.countryService.searchByCapital(query).subscribe((countries) => {
+      this.isloading.set(false);
+      this.countries.set(countries);
+    });
   }
 }
