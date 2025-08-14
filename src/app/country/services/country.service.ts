@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { RESTCountry } from '../interfaces/res-countries.interfaces';
 import { CountryMapper } from '../mappers/country.mapper';
-import { map, Observable } from 'rxjs';
+import { catchError, map, Observable, throwError } from 'rxjs';
 import { Country } from '../interfaces/country.interface';
 
 const API_URL = 'https://restcountries.com/v3.1';
@@ -17,7 +17,12 @@ export class CountryService {
         query = query.toLowerCase();
 
         return this.http.get<RESTCountry[]>(`${API_URL}/capital/${query}`).pipe(
-            map(countries => CountryMapper.mapRESTCountryArrayToCountryArray(countries))
+            map(countries => CountryMapper.mapRESTCountryArrayToCountryArray(countries)),
+            catchError(error => {
+                console.log('Error fetching: ', error);
+
+                return throwError(() => new Error(`No se pudo obtener un país con ${query}.`))
+            })
         );
     }
 

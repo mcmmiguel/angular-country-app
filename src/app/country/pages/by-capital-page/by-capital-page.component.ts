@@ -24,9 +24,16 @@ export class ByCapitalPageComponent {
     this.isloading.set(true);
     this.isError.set(null);
 
-    this.countryService.searchByCapital(query).subscribe((countries) => {
-      this.isloading.set(false);
-      this.countries.set(countries);
+    this.countryService.searchByCapital(query).subscribe({
+      next: (countries) => {
+        this.isloading.set(false);
+        this.countries.set(countries);
+      },
+      error: (error) => {
+        this.isloading.set(false);
+        this.countries.set([]);
+        this.isError.set(error);
+      }
     });
   }
 }
