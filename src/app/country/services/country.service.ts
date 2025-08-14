@@ -40,4 +40,17 @@ export class CountryService {
         );
     }
 
+    searchCountryByAlphaCode(code: string) {
+        return this.http.get<RESTCountry[]>(`${API_URL}/alpha/${code}`).pipe(
+            map(resp => CountryMapper.mapRESTCountryArrayToCountryArray(resp)),
+            map(countries => countries.at(0)),
+            // delay(3000),
+            catchError(error => {
+                console.log('Error fetching: ', error);
+
+                return throwError(() => new Error(`No se pudo obtener un país con ${code}.`))
+            })
+        );
+    }
+
 }
