@@ -3,7 +3,8 @@ import { SearchInputComponent } from "../../components/search-input/search-input
 import { ListComponent } from "../../components/list/list.component";
 import { CountryService } from '../../services/country.service';
 import { RESTCountry } from '../../interfaces/res-countries.interfaces';
-import { firstValueFrom, map } from 'rxjs';
+import { firstValueFrom, map, Observable, of } from 'rxjs';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { Country } from '../../interfaces/country.interface';
 
 @Component({
@@ -17,16 +18,25 @@ export class ByCapitalPageComponent {
 
   query = signal<string>("");
 
-  countryResource = resource({
+  countryResource = rxResource({
     params: () => ({ query: this.query() }),
-    loader: async ({ params }) => {
-      if (!params.query) return [];
-
-      // firstValueFrom convierte un observable en una promesa
-      return await firstValueFrom(this.countryService.searchByCapital(params.query));
-    }
+    stream: ({ params }) => {
+      if (!params.query) return of([]);
+      return this.countryService.searchByCapital(params.query);
+    },
   });
 
+
+  // CON RESOURCE TE DEVUELVE UNA PROMESA, USAMOS RX RESOURCE PARA QUE DEVUELVA OBSERVABLES
+  // countryResource = resource({
+  //   params: () => ({ query: this.query() }),
+  //   loader: async ({ params }) => {
+  //     if (!params.query) return [];
+
+  //     // firstValueFrom convierte un observable en una promesa
+  //     return await firstValueFrom(this.countryService.searchByCapital(params.query));
+  //   }
+  // });
   // isloading = signal(false);
   // isError = signal<string | null>(null);
   // countries = signal<Country[]>([]);

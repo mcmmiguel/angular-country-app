@@ -13,4 +13,8 @@ import { RouterLink } from '@angular/router';
 })
 export class ListComponent {
   countries = input.required<Country[]>();
+
+  errorMessage = input<string | null | unknown>();
+  isLoading = input<boolean>();
+  isEmpty = input<boolean>();
 }
