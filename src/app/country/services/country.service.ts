@@ -21,7 +21,7 @@ export class CountryService {
             catchError(error => {
                 console.log('Error fetching: ', error);
 
-                return throwError(() => new Error(`No se pudo obtener un país con ${query}.`))
+                return throwError(() => new Error(`No se pudo obtener un capital con ${query}.`))
             })
         );
     }

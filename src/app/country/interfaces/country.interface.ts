@@ -6,5 +6,7 @@ export interface Country {
     flagSvg: string;
     name: string;
     capital: string[];
+    region: string;
+    subRegion: string;
     population: number;
 }
