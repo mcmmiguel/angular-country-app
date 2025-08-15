@@ -1,4 +1,4 @@
-import { Component, effect, input, output, signal } from '@angular/core';
+import { Component, effect, input, linkedSignal, output, signal } from '@angular/core';
 
 @Component({
   selector: 'country-search-input',
@@ -7,10 +7,12 @@ import { Component, effect, input, output, signal } from '@angular/core';
 })
 export class SearchInputComponent {
 
-  querySearched = output<string>();
   placeholder = input.required<string>();
-  inputValue = signal<string>('');
-  debounceTime = input(300);
+  initialValue = input<string>('');
+  debounceTime = input(400);
+
+  querySearched = output<string>();
+  inputValue = linkedSignal<string>(() => this.initialValue());
 
   debounceEffect = effect((onCleanup) => {
     const value = this.inputValue();
