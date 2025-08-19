@@ -3,7 +3,7 @@ import { SearchInputComponent } from "../../components/search-input/search-input
 import { ListComponent } from "../../components/list/list.component";
 import { CountryService } from '../../services/country.service';
 import { RESTCountry } from '../../interfaces/res-countries.interfaces';
-import { firstValueFrom, map, Observable, of } from 'rxjs';
+import { catchError, firstValueFrom, map, Observable, of, tap } from 'rxjs';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Country } from '../../interfaces/country.interface';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -22,6 +22,7 @@ export class ByCapitalPageComponent {
   queryParam = this.activatedRoute.snapshot.queryParamMap.get('query') ?? '';
 
   query = linkedSignal<string>(() => this.queryParam);
+  errorMessage = signal<string | null>(null);
 
   countryResource = rxResource({
     params: () => ({ query: this.query() }),
@@ -32,7 +33,13 @@ export class ByCapitalPageComponent {
           query: params.query,
         }
       });
-      return this.countryService.searchByCapital(params.query);
+      return this.countryService.searchByCapital(params.query).pipe(
+        catchError(error => {
+          this.errorMessage.set(error.message || 'Sin resultados.');
+          return of([]);
+        }),
+        tap(() => this.errorMessage.set(null))
+      );
     },
   });
 

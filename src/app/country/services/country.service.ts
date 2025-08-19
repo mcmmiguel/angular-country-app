@@ -26,11 +26,6 @@ export class CountryService {
         return this.http.get<RESTCountry[]>(`${API_URL}/capital/${query}`).pipe(
             map(countries => CountryMapper.mapRESTCountryArrayToCountryArray(countries)),
             tap(countries => this.queryCacheCapital.set(query, countries)),
-            catchError(error => {
-                console.log('Error fetching: ', error);
-
-                return throwError(() => new Error(`No se pudo obtener un capital con ${query}.`))
-            })
         );
     }
 
@@ -43,12 +38,6 @@ export class CountryService {
         return this.http.get<RESTCountry[]>(`${API_URL}/name/${query}`).pipe(
             map(countries => CountryMapper.mapRESTCountryArrayToCountryArray(countries)),
             tap(countries => this.queryCacheCountry.set(query, countries)),
-            // delay(3000),
-            catchError(error => {
-                console.log('Error fetching: ', error);
-
-                return throwError(() => new Error(`No se pudo obtener un país con ${query}.`))
-            })
         );
     }
 
@@ -61,12 +50,7 @@ export class CountryService {
         return this.http.get<RESTCountry[]>(`${API_URL}/region/${query}`).pipe(
             map(countries => CountryMapper.mapRESTCountryArrayToCountryArray(countries)),
             tap(countries => this.queryCacheRegion.set(query, countries)),
-            // delay(3000),
-            catchError(error => {
-                console.log('Error fetching: ', error);
-
-                return throwError(() => new Error(`No se pudo obtener una región con ${query}.`))
-            })
+            // delay(3000
         );
     }
 

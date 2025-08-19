@@ -1,7 +1,7 @@
 import { Component, inject, input, resource, signal } from '@angular/core';
 import { RESTCountry } from '../../interfaces/res-countries.interfaces';
 import { Country } from '../../interfaces/country.interface';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, JsonPipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { CountryService } from '../../services/country.service';
 import { RouterLink } from '@angular/router';
@@ -14,7 +14,7 @@ import { RouterLink } from '@angular/router';
 export class ListComponent {
   countries = input.required<Country[]>();
 
-  errorMessage = input<string | null | unknown>();
-  isLoading = input<boolean>();
-  isEmpty = input<boolean>();
+  errorMessage = input<string | null>();
+  isLoading = input<boolean>(false);
+  isEmpty = input<boolean>(false);
 }

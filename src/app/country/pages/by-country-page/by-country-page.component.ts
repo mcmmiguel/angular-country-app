@@ -1,7 +1,7 @@
 import { Component, inject, linkedSignal, resource, signal } from '@angular/core';
 import { SearchInputComponent } from "../../components/search-input/search-input.component";
 import { ListComponent } from "../../components/list/list.component";
-import { firstValueFrom, of } from 'rxjs';
+import { catchError, firstValueFrom, of, tap } from 'rxjs';
 import { CountryService } from '../../services/country.service';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -20,6 +20,8 @@ export class ByCountryPageComponent {
   queryParam = this.activatedRoute.snapshot.queryParamMap.get('query') ?? '';
   query = linkedSignal<string>(() => this.queryParam);
 
+  errorMessage = signal<string | null>(null);
+
   countryResource = rxResource({
     params: () => ({ query: this.query() }),
     stream: ({ params }) => {
@@ -29,7 +31,13 @@ export class ByCountryPageComponent {
           query: params.query,
         }
       });
-      return this.countryService.searchByCountry(params.query);
+      return this.countryService.searchByCountry(params.query).pipe(
+              catchError(error => {
+                this.errorMessage.set(error.message || 'Sin resultados.');
+                return of([]);
+              }),
+              tap(() => this.errorMessage.set(null))
+            );;
     },
   });
 

@@ -12,5 +12,5 @@
 </section>
 
 
-<country-list [countries]="countryResource.value() ?? []" [errorMessage]="countryResource.error()"
+<country-list [countries]="countryResource.value() ?? []" [errorMessage]="errorMessage()"
     [isLoading]="countryResource.isLoading()" [isEmpty]="countryResource.value()?.length === 0" />

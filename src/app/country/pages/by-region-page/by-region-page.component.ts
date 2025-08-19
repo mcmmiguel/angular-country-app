@@ -3,7 +3,7 @@ import { ListComponent } from "../../components/list/list.component";
 import { Region } from '../../interfaces/region.interface';
 import { CountryService } from '../../services/country.service';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { of } from 'rxjs';
+import { catchError, of, tap } from 'rxjs';
 import { ActivatedRoute, Router, RouterLinkActive } from "@angular/router";
 
 
@@ -45,6 +45,7 @@ export class ByRegionPageComponent {
 
   // regionRoute = inject(ActivatedRoute);
   // query = signal('');
+  errorMessage = signal<string | null>(null);
 
   countryResource = rxResource({
     params: () => ({ query: this.selectedRegion() }),
@@ -55,7 +56,13 @@ export class ByRegionPageComponent {
         queryParams: { region: params.query },
         queryParamsHandling: 'merge',
       });
-      return this.countryService.searchByRegion(params.query);
+      return this.countryService.searchByRegion(params.query).pipe(
+              catchError(error => {
+                this.errorMessage.set(error.message || 'Sin resultados.');
+                return of([]);
+              }),
+              tap(() => this.errorMessage.set(null))
+            );;
     },
   });
 
